@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jewelry & Accessories - Handcraft Marketplace</title>
+    <style>
+        /* ==================== RESET & BASE STYLES ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --orange: #F1641E;
+            --orange-light: #FFB085;
+            --orange-dark: #D94F0F;
+            --cream: #FFF7F2;
+            --beige: #F3E5D8;
+            --brown-dark: #3A2A20;
+            --gray-light: #F5F5F5;
+            --white: #FFFFFF;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 4px 16px rgba(241, 100, 30, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--brown-dark);
+            background-color: var(--cream);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        /* ==================== NAVIGATION BAR ==================== */
+        .navbar {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--orange);
+            white-space: nowrap;
+        }
+
+        .logo:hover {
+            color: var(--orange-dark);
+        }
+
+        .categories-dropdown {
+            position: relative;
+        }
+
+        .categories-btn {
+            background: var(--gray-light);
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 500;
+            color: var(--brown-dark);
+            transition: all 0.3s;
+        }
+
+        .categories-btn:hover {
+            background: var(--beige);
+        }
+
+        .categories-btn::after {
+            content: ' ▾';
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 110%;
+            left: 0;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            border-radius: 8px;
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .categories-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 0.8rem 1.2rem;
+            transition: background 0.3s;
+        }
+
+        .dropdown-menu a:hover {
+            background: var(--cream);
+            color: var(--orange);
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .search-form {
+            display: flex;
+            background: var(--gray-light);
+            border-radius: 25px;
+            overflow: hidden;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .search-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--orange);
+            color: var(--white);
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: var(--orange-dark);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-icon:hover {
+            background: var(--beige);
+            transform: translateY(-2px);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--orange);
+            color: var(--white);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* ==================== BREADCRUMB ==================== */
+        .breadcrumb {
+            padding: 1.5rem 2rem;
+            background: var(--white);
+        }
+
+        .breadcrumb-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .breadcrumb-list {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            list-style: none;
+            font-size: 0.9rem;
+        }
+
+        .breadcrumb-item {
+            color: #666;
+        }
+
+        .breadcrumb-item::after {
+            content: '›';
+            margin-left: 0.5rem;
+            color: #999;
+        }
+
+        .breadcrumb-item:last-child::after {
+            content: '';
+        }
+
+        .breadcrumb-item:last-child {
+            color: var(--brown-dark);
+            font-weight: 500;
+        }
+
+        .breadcrumb-item a:hover {
+            color: var(--orange);
+        }
+
+        /* ==================== CATEGORY HEADER ==================== */
+        .category-header {
+            background: linear-gradient(135deg, var(--orange-light) 0%, var(--orange) 100%);
+            padding: 3rem 2rem;
+            color: var(--white);
+            text-align: center;
+        }
+
+        .category-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .category-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        /* ==================== MAIN CONTENT LAYOUT ==================== */
+        .main-content {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+        }
+
+        /* ==================== SIDEBAR FILTERS ==================== */
+        .sidebar {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .filter-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--beige);
+        }
+
+        .filter-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .filter-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--brown-dark);
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+        }
+
+        .filter-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--orange);
+        }
+
+        .filter-option label {
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .filter-option:hover label {
+            color: var(--orange);
+        }
+
+        .price-inputs {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .price-input {
+            flex: 1;
+            padding: 0.6rem;
+            border: 1px solid var(--beige);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: var(--orange);
+        }
+
+        .filter-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--orange);
+            color: var(--white);
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background: var(--orange-dark);
+            transform: translateY(-2px);
+        }
+
+        /* ==================== PRODUCTS AREA ==================== */
+        .products-area {
+            min-height: 500px;
+        }
+
+        .products-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .results-count {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .sort-select {
+            padding: 0.7rem 1.2rem;
+            border: 1px solid var(--beige);
+            border-radius: 8px;
+            background: var(--white);
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .sort-select:focus {
+            outline: none;
+            border-color: var(--orange);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 280px;
+            background: var(--beige);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--orange);
+            color: var(--white);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .wishlist-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 35px;
+            height: 35px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .wishlist-icon:hover {
+            background: var(--orange);
+            color: var(--white);
+            transform: scale(1.1);
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .product-seller {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .stars {
+            color: var(--orange);
+            font-size: 0.9rem;
+        }
+
+        .rating-count {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--orange);
+        }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: var(--brown-dark);
+            color: var(--white);
+            padding: 3rem 2rem 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: var(--orange-light);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a:hover {
+            color: var(--orange-light);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ==================== RESPONSIVE DESIGN ==================== */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-container {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .search-bar {
+                order: 3;
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .category-header h1 {
+                font-size: 2rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1rem;
+            }
+
+            .product-image {
+                height: 180px;
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="logo">Etsy</a>
+            
+            <div class="categories-dropdown">
+                <button class="categories-btn">Categories</button>
+                <div class="dropdown-menu">
+                    <a href="category.html">Jewelry & Accessories</a>
+                    <a href="category.html">Home & Living</a>
+                    <a href="category.html">Art & Collectibles</a>
+                    <a href="category.html">Craft Supplies</a>
+                    <a href="category.html">Clothing & Shoes</a>
+                    <a href="category.html">Toys & Games</a>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <form class="search-form">
+                    <input type="text" class="search-input" placeholder="Search for handmade treasures...">
+                    <button class="search-btn" type="submit">Search</button>
+                </form>
+            </div>
+
+            <div class="nav-icons">
+                <a href="cart.html" class="nav-icon">
+                    🛒
+                    <span class="cart-badge">3</span>
+                </a>
+                <a href="#" class="nav-icon">👤</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb">
+        <div class="breadcrumb-container">
+            <ul class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+                <li class="breadcrumb-item"><a href="#">Categories</a></li>
+                <li class="breadcrumb-item">Jewelry & Accessories</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- CATEGORY HEADER -->
+    <section class="category-header">
+        <h1> Jewelry & Accessories</h1>
+        <p>Discover unique handcrafted jewelry pieces</p>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- SIDEBAR FILTERS -->
+        <aside class="sidebar">
+            <div class="filter-section">
+                <h3 class="filter-title">Price Range</h3>
+                <div class="price-inputs">
+                    <input type="number" class="price-input" placeholder="Min" value="0">
+                    <span>-</span>
+                    <input type="number" class="price-input" placeholder="Max" value="200">
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Item Type</h3>
+                <div class="filter-option">
+                    <input type="checkbox" id="handmade" checked>
+                    <label for="handmade">Handmade (2,543)</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="digital">
+                    <label for="digital">Digital (156)</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="vintage">
+                    <label for="vintage">Vintage (421)</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Customer Rating</h3>
+                <div class="filter-option">
+                    <input type="checkbox" id="5star">
+                    <label for="5star">★★★★★ (892)</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="4star">
+                    <label for="4star">★★★★☆ & up (1,456)</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="3star">
+                    <label for="3star">★★★☆☆ & up (2,103)</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Material</h3>
+                <div class="filter-option">
+                    <input type="checkbox" id="silver">
+                    <label for="silver">Silver (645)</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="gold">
+                    <label for="gold">Gold (234)</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="beads">
+                    <label for="beads">Beads (892)</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="leather">
+                    <label for="leather">Leather (321)</label>
+                </div>
+            </div>
+
+            <button class="filter-btn">Apply Filters</button>
+        </aside>
+
+        <!-- PRODUCTS AREA -->
+         <section class="products-section" id="products">
+        <div class="products-container">
+            <h2 class="section-title">Featured Products</h2>
+            <div class="products-grid">
+                <!-- Product 1 -->
+                <a href="product.html" class="product-card">
+                    <div class="product-image">
+                        <img src="il_510x680.7389351270_gz4k.avif" alt="">
+                        <span class="product-badge">Handmade</span>
+                        <div class="wishlist-icon">♡</div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Handcrafted Silver Ring</h3>
+                        <p class="product-seller">by ArtisanJewels</p>
+                        <div class="product-rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="rating-count">(248)</span>
+                        </div>
+                        <p class="product-price">$45.99</p>
+                    </div>
+                </a>
+
+                <!-- Product 2 -->
+                <a href="product.html" class="product-card">
+                    <div class="product-image">
+                        <img src="il_1588xN.4921460571_dwz7.avif" alt="">
+                        <span class="product-badge">Best Seller</span>
+                        <div class="wishlist-icon">♡</div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Organic Soy Candles Set</h3>
+                        <p class="product-seller">by CandleCraft Co</p>
+                        <div class="product-rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="rating-count">(532)</span>
+                        </div>
+                        <p class="product-price">$32.00</p>
+                    </div>
+                </a>
+
+                <!-- Product 3 -->
+                <a href="productdetails.html" class="product-card">
+                    <div class="product-image">
+                        <img src="wallr.avif" alt="" width="400">
+                        <div class="wishlist-icon">♡</div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Abstract Wall Art Print</h3>
+                        <p class="product-seller">by ModernArtist</p>
+                        <div class="product-rating">
+                            <span class="stars">★★★★☆</span>
+                            <span class="rating-count">(89)</span>
+                        </div>
+                        <p class="product-price">$28.50</p>
+                    </div>
+                </a>
+
+                <!-- Product 4 -->
+                <a href="productdetails.html" class="product-card">
+                    <div class="product-image">
+                        <img src="bag.avif" alt="" width="400">
+                        <span class="product-badge">Handmade</span>
+                        <div class="wishlist-icon">♡</div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Leather Backpack</h3>
+                        <p class="product-seller">by LeatherWorks</p>
+                        <div class="product-rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="rating-count">(312)</span>
+                        </div>
+                        <p class="product-price">$89.99</p>
+                    </div>
+                </a>
+
+                <!-- Product 5 -->
+                <a href="productdetails.html" class="product-card">
+                    <div class="product-image">
+                        <img src="scarf.avif" alt="" width="400">
+                        <div class="wishlist-icon">♡</div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Knitted Wool Scarf</h3>
+                        <p class="product-seller">by CozyKnits</p>
+                        <div class="product-rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="rating-count">(156)</span>
+                        </div>
+                        <p class="product-price">$38.00</p>
+                    </div>
+                </a>
+
+                <!-- Product 6 -->
+                <a href="productdetails.html" class="product-card">
+                    <div class="product-image">
+                        <img src="panner.avif" alt="" width="400">
+                        <span class="product-badge">Digital</span>
+                        <div class="wishlist-icon">♡</div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Printable Planner Bundle</h3>
+                        <p class="product-seller">by DigitalDesigns</p>
+                        <div class="product-rating">
+                            <span class="stars">★★★★☆</span>
+                            <span class="rating-count">(421)</span>
+                        </div>
+                        <p class="product-price">$12.99</p>
+                    </div>
+                </a>
+
+                <!-- Product 7 -->
+                <a href="productdetails.html" class="product-card">
+                    <div class="product-image">
+                        <img src="plant.avif" alt="" width="400">
+                        <span class="product-badge">Handmade</span>
+                        <div class="wishlist-icon">♡</div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Ceramic Plant Pot Set</h3>
+                        <p class="product-seller">by ClayCreations</p>
+                        <div class="product-rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="rating-count">(203)</span>
+                        </div>
+                        <p class="product-price">$42.50</p>
+                    </div>
+                </a>
+
+                <!-- Product 8 -->
+                <a href="productdetails.html" class="product-card">
+                    <div class="product-image">
+                        <img src="toy.webp" alt="" width="400">
+                        <div class="wishlist-icon">♡</div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Wooden Baby Toys</h3>
+                        <p class="product-seller">by TinyTreasures</p>
+                        <div class="product-rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="rating-count">(387)</span>
+                        </div>
+                        <p class="product-price">$24.99</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>Shop</h3>
+                <ul>
+                    <li><a href="#">Gift Cards</a></li>
+                    <li><a href="#">Handcraft Blog</a></li>
+                    <li><a href="#">Browse Categories</a></li>
+                    <li><a href="#">Trending Items</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Sell</h3>
+                <ul>
+                    <li><a href="#">Open a Shop</a></li>
+                    <li><a href="#">Seller Handbook</a></li>
+                    <li><a href="#">Community Forums</a></li>
+                    <li><a href="#">Creator Resources</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>About</h3>
+                <ul>
+                    <li><a href="#">About Handcraft</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Sustainability</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Help</h3>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Handcraft Marketplace. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

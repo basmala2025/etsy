@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Handcraft Marketplace</title>
+    <style>
+        /* ==================== RESET & BASE STYLES ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --orange: #F1641E;
+            --orange-light: #FFB085;
+            --orange-dark: #D94F0F;
+            --cream: #FFF7F2;
+            --beige: #F3E5D8;
+            --brown-dark: #3A2A20;
+            --gray-light: #F5F5F5;
+            --white: #FFFFFF;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 4px 16px rgba(241, 100, 30, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--brown-dark);
+            background-color: var(--cream);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        /* ==================== NAVIGATION BAR ==================== */
+        .navbar {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--orange);
+            white-space: nowrap;
+        }
+
+        .logo:hover {
+            color: var(--orange-dark);
+        }
+
+        .categories-dropdown {
+            position: relative;
+        }
+
+        .categories-btn {
+            background: var(--gray-light);
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 500;
+            color: var(--brown-dark);
+            transition: all 0.3s;
+        }
+
+        .categories-btn:hover {
+            background: var(--beige);
+        }
+
+        .categories-btn::after {
+            content: ' ▾';
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 110%;
+            left: 0;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            border-radius: 8px;
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .categories-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 0.8rem 1.2rem;
+            transition: background 0.3s;
+        }
+
+        .dropdown-menu a:hover {
+            background: var(--cream);
+            color: var(--orange);
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .search-form {
+            display: flex;
+            background: var(--gray-light);
+            border-radius: 25px;
+            overflow: hidden;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .search-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--orange);
+            color: var(--white);
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: var(--orange-dark);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-icon:hover {
+            background: var(--beige);
+            transform: translateY(-2px);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--orange);
+            color: var(--white);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* ==================== BREADCRUMB ==================== */
+        .breadcrumb {
+            padding: 1.5rem 2rem;
+            background: var(--white);
+        }
+
+        .breadcrumb-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .breadcrumb-list {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            list-style: none;
+            font-size: 0.9rem;
+        }
+
+        .breadcrumb-item {
+            color: #666;
+        }
+
+        .breadcrumb-item::after {
+            content: '›';
+            margin-left: 0.5rem;
+            color: #999;
+        }
+
+        .breadcrumb-item:last-child::after {
+            content: '';
+        }
+
+        .breadcrumb-item:last-child {
+            color: var(--brown-dark);
+            font-weight: 500;
+        }
+
+        .breadcrumb-item a:hover {
+            color: var(--orange);
+        }
+
+        /* ==================== CART SECTION ==================== */
+        .cart-section {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .cart-header {
+            margin-bottom: 2rem;
+        }
+
+        .cart-header h1 {
+            font-size: 2.5rem;
+            color: var(--brown-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .cart-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        /* ==================== CART ITEMS ==================== */
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .cart-item {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 120px 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .cart-item:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .item-image {
+            width: 120px;
+            height: 120px;
+            background: var(--beige);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .item-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .item-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+
+        .item-title:hover {
+            color: var(--orange);
+        }
+
+        .item-seller {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .item-badge {
+            display: inline-block;
+            background: var(--orange-light);
+            color: var(--white);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            width: fit-content;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .action-link {
+            color: var(--orange);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-link:hover {
+            color: var(--orange-dark);
+            text-decoration: underline;
+        }
+
+        .item-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 1rem;
+        }
+
+        .item-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--orange);
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            background: var(--gray-light);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background: var(--beige);
+        }
+
+        .quantity-display {
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .remove-btn {
+            width: 35px;
+            height: 35px;
+            background: var(--beige);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .remove-btn:hover {
+            background: #ff4444;
+            color: var(--white);
+        }
+
+        /* ==================== ORDER SUMMARY ==================== */
+        .order-summary {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: var(--brown-dark);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .summary-label {
+            color: #666;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+
+        .divider {
+            border: none;
+            border-top: 2px solid var(--beige);
+            margin: 1.5rem 0;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .total-value {
+            color: var(--orange);
+        }
+
+        .promo-code {
+            margin-bottom: 1.5rem;
+        }
+
+        .promo-input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--beige);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .promo-input:focus {
+            outline: none;
+            border-color: var(--orange);
+        }
+
+        .promo-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--beige);
+            color: var(--brown-dark);
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .promo-btn:hover {
+            background: var(--orange-light);
+            color: var(--white);
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--orange);
+            color: var(--white);
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .checkout-btn:hover {
+            background: var(--orange-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .continue-shopping {
+            display: block;
+            text-align: center;
+            color: var(--orange);
+            font-weight: 600;
+            padding: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .continue-shopping:hover {
+            color: var(--orange-dark);
+        }
+
+        .secure-checkout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: var(--brown-dark);
+            color: var(--white);
+            padding: 3rem 2rem 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: var(--orange-light);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a:hover {
+            color: var(--orange-light);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ==================== RESPONSIVE DESIGN ==================== */
+        @media (max-width: 1024px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-container {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .search-bar {
+                order: 3;
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .cart-header h1 {
+                font-size: 2rem;
+            }
+
+            .cart-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .item-image {
+                margin: 0 auto;
+            }
+
+            .item-right {
+                align-items: center;
+            }
+
+            .item-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="logo">Etsy</a>
+            
+            <div class="categories-dropdown">
+                <button class="categories-btn">Categories</button>
+                <div class="dropdown-menu">
+                    <a href="category.html">Jewelry & Accessories</a>
+                    <a href="category.html">Home & Living</a>
+                    <a href="category.html">Art & Collectibles</a>
+                    <a href="category.html">Craft Supplies</a>
+                    <a href="category.html">Clothing & Shoes</a>
+                    <a href="category.html">Toys & Games</a>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <form class="search-form">
+                    <input type="text" class="search-input" placeholder="Search for handmade treasures...">
+                    <button class="search-btn" type="submit">Search</button>
+                </form>
+            </div>
+
+            <div class="nav-icons">
+                <a href="cart.html" class="nav-icon">
+                    🛒
+                    <span class="cart-badge">3</span>
+                </a>
+                <a href="#" class="nav-icon">👤</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb">
+        <div class="breadcrumb-container">
+            <ul class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+                <li class="breadcrumb-item">Shopping Cart</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- CART SECTION -->
+    <section class="cart-section">
+        <div class="cart-header">
+            <h1>🛒 Shopping Cart</h1>
+            <p>3 items in your cart</p>
+        </div>
+
+        <div class="cart-layout">
+            <!-- CART ITEMS -->
+            <div class="cart-items">
+                <!-- Cart Item 1 -->
+                <div class="cart-item">
+                    <a href="product.html" class="item-image"><img src="il_510x680.7389351270_gz4k.avif" width="50" alt=""></a>
+                    <div class="item-details">
+                        <a href="product.html" class="item-title">Handcrafted Silver Moon Ring</a>
+                        <div class="item-seller">by ArtisanJewels</div>
+                        <span class="item-badge">Handmade</span>
+                        <div class="item-actions">
+                            <span class="action-link">♡ Save for Later</span>
+                            <span class="action-link">✕ Remove</span>
+                        </div>
+                    </div>
+                    <div class="item-right">
+                        <div class="item-price">$45.99</div>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn">−</button>
+                            <span class="quantity-display">1</span>
+                            <button class="quantity-btn">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Item 2 -->
+                <div class="cart-item">
+                    <a href="product.html" class="item-image"><img src="il_1588xN.4921460571_dwz7.avif"  width ="50"></a>
+                    <div class="item-details">
+                        <a href="product.html" class="item-title">Organic Soy Candles Set</a>
+                        <div class="item-seller">by CandleCraft Co</div>
+                        <span class="item-badge">Best Seller</span>
+                        <div class="item-actions">
+                            <span class="action-link">♡ Save for Later</span>
+                            <span class="action-link">✕ Remove</span>
+                        </div>
+                    </div>
+                    <div class="item-right">
+                        <div class="item-price">$32.00</div>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn">−</button>
+                            <span class="quantity-display">2</span>
+                            <button class="quantity-btn">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Item 3 -->
+                <div class="cart-item">
+                    <a href="product.html" class="item-image"><img src="bag.avif" alt="" width="50"></a>
+                    <div class="item-details">
+                        <a href="product.html" class="item-title">Leather Backpack</a>
+                        <div class="item-seller">by LeatherWorks</div>
+                        <span class="item-badge">Handmade</span>
+                        <div class="item-actions">
+                            <span class="action-link">♡ Save for Later</span>
+                            <span class="action-link">✕ Remove</span>
+                        </div>
+                    </div>
+                    <div class="item-right">
+                        <div class="item-price">$89.99</div>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn">−</button>
+                            <span class="quantity-display">1</span>
+                            <button class="quantity-btn">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ORDER SUMMARY -->
+            <div class="order-summary">
+                <h2 class="summary-title">Order Summary</h2>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Subtotal (4 items)</span>
+                    <span class="summary-value">$199.98</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Shipping</span>
+                    <span class="summary-value">Free</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Tax (estimated)</span>
+                    <span class="summary-value">$16.00</span>
+                </div>
+                
+                <hr class="divider">
+                
+                <div class="summary-total">
+                    <span>Total</span>
+                    <span class="total-value">$215.98</span>
+                </div>
+                
+                <div class="promo-code">
+                    <input type="text" class="promo-input" placeholder="Enter promo code">
+                    <button class="promo-btn">Apply</button>
+                </div>
+                
+                <button class="checkout-btn">🔒 Proceed to Checkout</button>
+                
+                <a href="index.html" class="continue-shopping">← Continue Shopping</a>
+                
+                <div class="secure-checkout">
+                    🔒 Secure Checkout
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>Shop</h3>
+                <ul>
+                    <li><a href="#">Gift Cards</a></li>
+                    <li><a href="#">Handcraft Blog</a></li>
+                    <li><a href="#">Browse Categories</a></li>
+                    <li><a href="#">Trending Items</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Sell</h3>
+                <ul>
+                    <li><a href="#">Open a Shop</a></li>
+                    <li><a href="#">Seller Handbook</a></li>
+                    <li><a href="#">Community Forums</a></li>
+                    <li><a href="#">Creator Resources</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>About</h3>
+                <ul>
+                    <li><a href="#">About Handcraft</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Sustainability</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Help</h3>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Handcraft Marketplace. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
